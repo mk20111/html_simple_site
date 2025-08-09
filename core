@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>User Profile — Live Preview</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #111317;
+      --muted: #9aa4b2;
+      --text: #e5e7eb;
+      --accent: #6aa7ff;
+      --border: #1f2430;
+      --ok: #22c55e;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f7f7fb;
+        --panel: #ffffff;
+        --muted: #6b7280;
+        --text: #1f2937;
+        --accent: #2563eb;
+        --border: #e5e7eb;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 20% -10%, #21324d40, transparent 60%), var(--bg);
+      min-height: 100vh;
+    }
+    main.container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px 40px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      letter-spacing: 0.2px;
+      margin: 0 0 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    section {
+      background: linear-gradient(180deg, var(--panel), color-mix(in oklab, var(--panel), black 4%));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 30px #00000026, inset 0 1px 0 #ffffff08;
+    }
+    section h2 {
+      margin: 6px 4px 14px;
+      font-size: 1.1rem;
+      font-weight: 650;
+    }
+    form .field {
+      margin: 10px 4px 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      color: var(--text);
+      background: #0f1116;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    @media (prefers-color-scheme: light) {
+      input[type="text"] { background: #fbfbfd; }
+    }
+    input[type="text"]:focus {
+      border-color: color-mix(in oklab, var(--accent), white 40%);
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent), transparent 75%);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    .muted {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 6px 4px 0;
+    }
+    .btns {
+      display: flex;
+      gap: 10px;
+      margin: 8px 4px 0;
+      flex-wrap: wrap;
+    }
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #1a2230, #131a26);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 560;
+      transition: transform .02s ease, box-shadow .15s, border-color .15s;
+      box-shadow: 0 6px 16px #00000030, inset 0 1px 0 #ffffff0b;
+    }
+    @media (prefers-color-scheme: light) {
+      button, .btn { background: linear-gradient(180deg, #f3f6ff, #eaefff); }
+    }
+    button:hover { border-color: color-mix(in oklab, var(--accent), white 30%); }
+    button:active { transform: translateY(1px); }
+    .preview-card {
+      background: #0e1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-height: 220px;
+      box-shadow: inset 0 1px 0 #ffffff08;
+    }
+    @media (prefers-color-scheme: light) {
+      .preview-card { background: #ffffff; }
+    }
+    .html-output {
+      margin-top: 16px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    @media (prefers-color-scheme: light) {
+      .html-output { background: #fafbff; }
+    }
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      resize: vertical;
+    }
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #0a2d16;
+      background: color-mix(in oklab, var(--ok), white 68%);
+      border: 1px solid color-mix(in oklab, var(--ok), black 15%);
+      visibility: hidden;
+    }
+    .badge.show { visibility: visible; }
+    .visually-hidden {
+      position: absolute !important;
+      height: 1px; width: 1px;
+      overflow: hidden; clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap; border: 0; padding: 0; margin: -1px;
+    }
+    /* Demo “profile page” styles inside the preview */
+    .profile h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    .profile h2 { font-size: 1.2rem; margin: 0 0 12px; color: var(--muted); }
+    .profile p { margin: 10px 0; }
+    .profile button {
+      margin: 8px 0 4px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #2a3447, #222a3b);
+      color: var(--text);
+      cursor: pointer;
+    }
+    @media (prefers-color-scheme: light) {
+      .profile button { background: linear-gradient(180deg, #f1f5ff, #e8eeff); }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Profile page preview</h1>
+
+    <div class="grid">
+      <!-- Controls -->
+      <section aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Enter user data</h2>
+        <form id="profile-form" autocomplete="off">
+          <div class="field">
+            <label for="first_name">First name</label>
+            <input id="first_name" name="first_name" type="text" placeholder="e.g., Michal" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="hobby">Hobby</label>
+              <input id="hobby" name="hobby" type="text" placeholder="e.g., learn AI" />
+            </div>
+            <div class="field">
+              <label for="fave_ice_cream">Favorite ice cream</label>
+              <input id="fave_ice_cream" name="fave_ice_cream" type="text" placeholder="e.g., mango" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="dream_job">Dream job (collected but not used in this template)</label>
+            <input id="dream_job" name="dream_job" type="text" placeholder="e.g., AI consultant" />
+          </div>
+          <p class="muted">Note: The original template doesn’t use “dream job” in the page content.</p>
+          <div class="btns">
+            <button type="button" id="reset-btn" title="Reset to demo values">Reset</button>
+          </div>
+        </form>
+
+        <div class="html-output" aria-labelledby="html-heading">
+          <h2 id="html-heading">Generated HTML</h2>
+          <textarea id="html-string" readonly></textarea>
+          <div class="copy-row">
+            <button type="button" id="copy-btn">Copy HTML</button>
+            <span id="copied-badge" class="badge" role="status" aria-live="polite">Copied</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Preview -->
+      <section aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Live preview</h2>
+        <div class="preview-card" aria-live="polite">
+          <div id="preview-container" class="profile"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Simple HTML escape to keep the generated output safe
+    function escapeHTML(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    const els = {
+      first: document.getElementById("first_name"),
+      hobby: document.getElementById("hobby"),
+      ice: document.getElementById("fave_ice_cream"),
+      dream: document.getElementById("dream_job"),
+      html: document.getElementById("html-string"),
+      preview: document.getElementById("preview-container"),
+      reset: document.getElementById("reset-btn"),
+      copy: document.getElementById("copy-btn"),
+      badge: document.getElementById("copied-badge")
+    };
+
+    const defaults = {
+      first_name: "Guest",
+      hobby: "do something fun",
+      fave_ice_cream: "vanilla ice cream",
+      dream_job: ""
+    };
+
+    function buildHTML(values) {
+      const name = values.first_name?.trim() || defaults.first_name;
+      const hobby = values.hobby?.trim() || defaults.hobby;
+      const ice = values.fave_ice_cream?.trim() || defaults.fave_ice_cream;
+
+      // Matches your original Python template output
+      return `
+<h1>Guest's profile</h1>
+<h2>Hello, ${escapeHTML(name)}!</h2>
+<p>unknown@example.com</p>
+<h2>About guest</h2>
+<p>This is a cool bio of ${escapeHTML(name)} who likes to ${escapeHTML(hobby)} and ${escapeHTML(ice)}</p>
+<button>Like</button>
+<p>Notifications: 4</p>`.trim();
+    }
+
+    function render() {
+      const values = {
+        first_name: els.first.value,
+        hobby: els.hobby.value,
+        fave_ice_cream: els.ice.value,
+        dream_job: els.dream.value // collected but not used
+      };
+      const html = buildHTML(values);
+      els.html.value = html;
+      els.preview.innerHTML = html;
+    }
+
+    // Live updates as you type
+    [els.first, els.hobby, els.ice, els.dream].forEach(input => {
+      input.addEventListener("input", render);
+    });
+
+    // Reset to demo values
+    els.reset.addEventListener("click", () => {
+      els.first.value = "Michal";
+      els.hobby.value = "learn AI";
+      els.ice.value = "mango";
+      els.dream.value = "AI consultant";
+      render();
+    });
+
+    // Copy to clipboard
+    els.copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(els.html.value);
+        els.badge.classList.add("show");
+        setTimeout(() => els.badge.classList.remove("show"), 1200);
+      } catch {
+        // Fallback: select the textarea if clipboard fails
+        els.html.focus();
+        els.html.select();
+        document.execCommand("copy");
+        els.badge.classList.add("show");
+        setTimeout(() => els.badge.classList.remove("show"), 1200);
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
